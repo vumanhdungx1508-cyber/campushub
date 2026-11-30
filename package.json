@@ -1,0 +1,16 @@
+{
+  "name": "campushub",
+  "version": "1.0.0",
+  "description": "CampusHub - Nền tảng Kết nối Hoạt động & Diễn đàn Học sinh",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}

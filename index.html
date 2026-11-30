@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusHub - Nền tảng Kết nối Hoạt động Học sinh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="css/custom.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
+                            400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
+                            800: '#3730a3', 900: '#312e81'
+                        },
+                        campus: {
+                            green: '#10b981', orange: '#f59e0b', red: '#ef4444',
+                            blue: '#3b82f6', purple: '#8b5cf6', pink: '#ec4899'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 font-sans antialiased text-gray-800">
+
+    <!-- ==================== AUTH PAGE ==================== -->
+    <div id="auth-page" class="min-h-screen flex">
+        <!-- Left Panel - Branding -->
+        <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-900 text-white flex-col justify-center items-center p-12 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10">
+                <div class="absolute top-10 left-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
+                <div class="absolute bottom-20 right-20 w-96 h-96 bg-primary-300 rounded-full blur-3xl"></div>
+            </div>
+            <div class="relative z-10 text-center max-w-lg">
+                <div class="text-6xl mb-6">🎓</div>
+                <h1 class="text-4xl font-extrabold mb-4 tracking-tight">CampusHub</h1>
+                <p class="text-xl font-light text-primary-100 mb-8">Nền tảng Kết nối Hoạt động & Diễn đàn Học sinh</p>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="bg-white/10 backdrop-blur rounded-xl p-4">
+                        <div class="text-2xl mb-2">📋</div>
+                        <p class="font-medium">Sàn Tuyển dụng</p>
+                        <p class="text-primary-200 text-xs mt-1">CLB & Dự án</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur rounded-xl p-4">
+                        <div class="text-2xl mb-2">📅</div>
+                        <p class="font-medium">Lịch Sự kiện</p>
+                        <p class="text-primary-200 text-xs mt-1">Toàn trường</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur rounded-xl p-4">
+                        <div class="text-2xl mb-2">💬</div>
+                        <p class="font-medium">Diễn đàn</p>
+                        <p class="text-primary-200 text-xs mt-1">Thảo luận & Chia sẻ</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur rounded-xl p-4">
+                        <div class="text-2xl mb-2">🏆</div>
+                        <p class="font-medium">Hồ sơ</p>
+                        <p class="text-primary-200 text-xs mt-1">Portfolio cá nhân</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Auth Forms -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-8">
+            <div class="w-full max-w-md">
+                <!-- Login Form -->
+                <div id="login-form">
+                    <div class="lg:hidden text-center mb-8">
+                        <span class="text-4xl">🎓</span>
+                        <h1 class="text-2xl font-bold text-primary-700 mt-2">CampusHub</h1>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold mb-3 border border-primary-100">
+                            <span>🏛️</span> CỔNG THÔNG TIN NỘI BỘ TRƯỜNG HỌC
+                        </div>
+                        <h2 class="text-2xl font-extrabold text-gray-900 mb-1">Đăng nhập tài khoản</h2>
+                        <p class="text-gray-500 text-sm">Học sinh và Cán bộ Đoàn sử dụng tài khoản do nhà trường cấp.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">Email trường hoặc Mã học sinh</label>
+                            <input type="text" id="login-email" placeholder="VD: student@school.edu.vn hoặc HS2024-1103"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition text-sm">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-gray-600">Mật khẩu</label>
+                                <button type="button" onclick="CampusHub.Auth.showRegistrationPolicy()" class="text-xs text-primary-600 hover:underline">Quên mật khẩu?</button>
+                            </div>
+                            <input type="password" id="login-password" placeholder="••••••••"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition text-sm">
+                        </div>
+                        <button onclick="CampusHub.Auth.login()" 
+                            class="w-full py-3.5 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-all transform hover:scale-[1.01] active:scale-[0.98] shadow-lg shadow-primary-500/25 text-sm">
+                            Đăng nhập vào CampusHub
+                        </button>
+                    </div>
+
+                    <!-- Policy note -->
+                    <div class="mt-5 p-3.5 bg-gray-50 rounded-xl border border-gray-200/80 text-xs text-gray-500 flex items-start gap-2.5">
+                        <span class="text-base text-gray-400 mt-0.5">🔒</span>
+                        <div class="leading-relaxed">
+                            <span>Học sinh <b>không thể tự tạo tài khoản</b>. Toàn bộ tài khoản được tạo sẵn bởi Quản trị viên theo danh sách lớp.</span>
+                            <button onclick="CampusHub.Auth.showRegistrationPolicy()" class="text-primary-600 font-bold hover:underline ml-1">Xem chi tiết quy định →</button>
+                        </div>
+                    </div>
+
+                    <!-- 1-Click Demo Logins -->
+                    <div class="mt-4 p-4 bg-primary-50/70 rounded-2xl border border-primary-100 text-sm">
+                        <p class="font-bold text-primary-900 mb-2 flex items-center justify-between">
+                            <span class="flex items-center gap-1.5"><span>🔑</span> Tài khoản máy chủ cấp sẵn (1-Click Demo):</span>
+                        </p>
+                        <div class="space-y-1.5">
+                            <button onclick="CampusHub.Auth.quickLogin('admin@school.edu.vn', 'admin123')" 
+                                class="w-full text-left px-3 py-2 bg-white hover:bg-primary-50 rounded-xl border border-primary-200/80 transition flex items-center justify-between text-xs group shadow-sm">
+                                <div>
+                                    <span class="font-bold text-gray-800">🛡️ Quản trị viên (Admin Đoàn trường)</span>
+                                    <span class="text-[11px] text-gray-400 block">Tạo tài khoản học sinh, duyệt bài, giám sát</span>
+                                </div>
+                                <span class="text-primary-600 font-bold group-hover:underline">admin123 →</span>
+                            </button>
+                            <button onclick="CampusHub.Auth.quickLogin('student@school.edu.vn', 'student123')" 
+                                class="w-full text-left px-3 py-2 bg-white hover:bg-primary-50 rounded-xl border border-primary-200/80 transition flex items-center justify-between text-xs group shadow-sm">
+                                <div>
+                                    <span class="font-bold text-gray-800">🎓 Học sinh (Trần Hải Đăng - 11A3)</span>
+                                    <span class="text-[11px] text-gray-400 block">Đã đổi mật khẩu riêng, đầy đủ hồ sơ</span>
+                                </div>
+                                <span class="text-primary-600 font-bold group-hover:underline">student123 →</span>
+                            </button>
+                            <button onclick="CampusHub.Auth.quickLogin('tri.hm@school.edu.vn', 'School@2026')" 
+                                class="w-full text-left px-3 py-2 bg-amber-50 hover:bg-amber-100/70 rounded-xl border border-amber-200 transition flex items-center justify-between text-xs group shadow-sm">
+                                <div>
+                                    <span class="font-bold text-amber-900">🆕 Học sinh mới cấp (Hoàng Minh Trí - 10A1)</span>
+                                    <span class="text-[11px] text-amber-700 block">Thử nghiệm luồng tự đổi mật khẩu lần đầu</span>
+                                </div>
+                                <span class="text-amber-800 font-bold group-hover:underline">School@2026 →</span>
+                            </button>
+                            <button onclick="CampusHub.Auth.quickLogin('club@school.edu.vn', 'club123')" 
+                                class="w-full text-left px-3 py-2 bg-white hover:bg-primary-50 rounded-xl border border-primary-200/80 transition flex items-center justify-between text-xs group shadow-sm">
+                                <div>
+                                    <span class="font-bold text-gray-800">📢 Chủ nhiệm CLB (Lê Thu Hà - Media)</span>
+                                    <span class="text-[11px] text-gray-400 block">Đăng tin tuyển dụng và sự kiện</span>
+                                </div>
+                                <span class="text-primary-600 font-bold group-hover:underline">club123 →</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="main-app" class="hidden min-h-screen">
+        <!-- Mobile Menu Overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="CampusHub.App.toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-white border-r border-gray-100 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+            <!-- Logo -->
+            <div class="h-16 flex items-center px-6 border-b border-gray-100">
+                <span class="text-2xl mr-2">🎓</span>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent">CampusHub</h1>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="p-4 space-y-1" id="nav-menu">
+                <a href="#" data-page="dashboard" class="nav-link active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <span class="text-lg">🏠</span> Trang chủ
+                </a>
+                <a href="#" data-page="recruitment" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <span class="text-lg">📋</span> Tuyển dụng
+                </a>
+                <a href="#" data-page="events" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <span class="text-lg">📅</span> Sự kiện
+                </a>
+                <a href="#" data-page="forum" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <span class="text-lg">💬</span> Diễn đàn
+                </a>
+                <a href="#" data-page="portfolio" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <span class="text-lg">👤</span> Hồ sơ
+                </a>
+                <a href="#" data-page="admin" id="nav-admin" class="nav-link hidden flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+                    <span class="text-lg">⚙️</span> Quản trị
+                </a>
+            </nav>
+
+            <!-- User card at bottom -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+                <div class="flex items-center gap-3">
+                    <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-sm"></div>
+                    <div class="flex-1 min-w-0">
+                        <p id="sidebar-name" class="text-sm font-semibold text-gray-800 truncate"></p>
+                        <p id="sidebar-role" class="text-xs text-gray-500 truncate"></p>
+                    </div>
+                    <button onclick="CampusHub.Auth.logout()" class="p-2 hover:bg-gray-100 rounded-lg transition" title="Đăng xuất">
+                        🚪
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="lg:ml-64 min-h-screen">
+            <!-- Top Bar -->
+            <header class="sticky top-0 bg-white/80 backdrop-blur-lg border-b border-gray-100 z-20 h-16">
+                <div class="flex items-center justify-between h-full px-4 lg:px-6">
+                    <div class="flex items-center gap-4">
+                        <button onclick="CampusHub.App.toggleSidebar()" class="lg:hidden p-2 hover:bg-gray-100 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </button>
+                        <div class="relative">
+                            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input type="search" id="global-search" placeholder="Tìm kiếm bài đăng, sự kiện, CLB..."
+                                class="pl-10 pr-4 py-2 w-64 lg:w-80 bg-gray-50 rounded-xl text-sm border-0 focus:ring-2 focus:ring-primary-500 outline-none transition">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="notif-btn" class="relative p-2 hover:bg-gray-100 rounded-xl transition" onclick="CampusHub.App.toggleNotifications()">
+                            🔔
+                            <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold">3</span>
+                        </button>
+                        <div class="h-8 w-px bg-gray-200"></div>
+                        <div class="flex items-center gap-2 cursor-pointer" onclick="CampusHub.App.navigate('portfolio')">
+                            <div id="topbar-avatar" class="w-8 h-8 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-bold text-xs"></div>
+                            <span id="topbar-name" class="text-sm font-medium hidden sm:block"></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Notifications Dropdown -->
+                <div id="notif-dropdown" class="hidden absolute right-4 top-16 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-800">Thông báo</h3>
+                        <button onclick="CampusHub.App.clearNotifications()" class="text-xs text-primary-600 hover:underline">Đánh dấu đã đọc</button>
+                    </div>
+                    <div id="notif-list" class="max-h-80 overflow-y-auto"></div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main id="main-content" class="p-4 lg:p-6">
+                <!-- Content rendered by JS modules -->
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ==================== -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center pt-10 lg:pt-20 px-4 overflow-y-auto">
+        <div id="modal-container" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl mb-10 animate-modal-in">
+            <div class="flex items-center justify-between p-6 border-b border-gray-100">
+                <h3 id="modal-title" class="text-lg font-bold text-gray-900"></h3>
+                <button onclick="CampusHub.Utils.closeModal()" class="p-2 hover:bg-gray-100 rounded-xl transition">✕</button>
+            </div>
+            <div id="modal-content" class="p-6"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] space-y-2"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/recruitment.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/forum.js"></script>
+    <script src="js/portfolio.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
