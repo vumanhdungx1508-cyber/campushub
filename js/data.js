@@ -351,11 +351,17 @@ CampusHub.Data = (() => {
     loadSavedLocalData();
 
     function persistLocalData() {
+        if (isServerLive) return;
         try {
-            localStorage.setItem('campushub_users', JSON.stringify(users));
-            localStorage.setItem('campushub_audit_logs', JSON.stringify(auditLogs));
+            // Giới hạn lưu localStorage để không vượt quá 5MB khi có >1000 tài khoản
+            if (users.length <= 500) {
+                localStorage.setItem('campushub_users', JSON.stringify(users));
+            }
+            localStorage.setItem('campushub_audit_logs', JSON.stringify(auditLogs.slice(0, 100)));
         } catch (e) {}
     }
+
+    let serverUserStats = null;
 
     // Check backend server status
     async function checkServerStatus() {
@@ -364,7 +370,7 @@ CampusHub.Data = (() => {
             if (res.ok) {
                 isServerLive = true;
                 // Fetch live data from server
-                syncFromServer();
+                await syncFromServer();
                 return true;
             }
         } catch (e) {
@@ -379,6 +385,7 @@ CampusHub.Data = (() => {
             if (res.ok) {
                 const data = await res.json();
                 if (data.users) users = data.users;
+                if (data.userStats) serverUserStats = data.userStats;
                 if (data.auditLogs) auditLogs = data.auditLogs;
                 if (data.announcements) announcements = data.announcements;
                 if (data.recruitments) recruitments = data.recruitments;
@@ -583,27 +590,30 @@ CampusHub.Data = (() => {
 
             let created = 0;
             let skipped = 0;
-            studentList.forEach(item => {
-                const email = item.email.trim().toLowerCase();
-                if (users.find(u => u.email.toLowerCase() === email)) {
+            const existingSet = new Set(users.map(u => u.email.toLowerCase()));
+            const now = new Date().toISOString();
+            studentList.forEach((item, idx) => {
+                const email = (item.email || '').trim().toLowerCase();
+                if (!email || !item.name || existingSet.has(email)) {
                     skipped++;
                     return;
                 }
-                const newUserId = 'u' + (users.length + 1);
+                existingSet.add(email);
+                const newUserId = 'u_' + Date.now() + '_' + idx;
                 users.push({
                     id: newUserId,
                     studentCode: item.studentCode || ('HS-' + Math.floor(1000 + Math.random() * 9000)),
                     name: item.name.trim(),
                     email: email,
                     password: item.password || 'School@2026',
-                    role: 'student',
-                    grade: item.grade || '10',
+                    role: ['student', 'club_leader', 'admin'].includes(item.role) ? item.role : 'student',
+                    grade: String(item.grade || '10'),
                     className: item.className || '10A1',
                     mustChangePassword: true,
                     passwordChangedAt: null,
                     bio: '',
                     skills: [],
-                    createdAt: new Date().toISOString()
+                    createdAt: now
                 });
                 created++;
             });
@@ -664,7 +674,76 @@ CampusHub.Data = (() => {
         getUsers() { return [...users]; },
         getAuditLogs() { return [...auditLogs]; },
 
-        deleteUser(userId) {
+        getUserStats() {
+            if (isServerLive && serverUserStats) return serverUserStats;
+            return {
+                total: users.length,
+                pendingPassword: users.filter(u => u.mustChangePassword).length,
+                changedPasswordStudents: users.filter(u => !u.mustChangePassword && u.role === 'student').length
+            };
+        },
+
+        async fetchAdminUsers({ page = 1, limit = 25, search = '', role = '', grade = '', status = '' } = {}) {
+            if (isServerLive) {
+                try {
+                    const params = new URLSearchParams({
+                        page: String(page),
+                        limit: String(limit),
+                        search, role, grade, status
+                    });
+                    const res = await fetch(`${API_BASE}/admin/users?${params.toString()}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.stats) serverUserStats = data.stats;
+                        return data;
+                    }
+                } catch (e) {}
+            }
+
+            // Local fallback filter & pagination
+            const q = search.trim().toLowerCase();
+            let filtered = users.filter(u => {
+                if (q && !(
+                    (u.name || '').toLowerCase().includes(q) ||
+                    (u.email || '').toLowerCase().includes(q) ||
+                    (u.studentCode || '').toLowerCase().includes(q) ||
+                    (u.className || '').toLowerCase().includes(q)
+                )) return false;
+                if (role && u.role !== role) return false;
+                if (grade && String(u.grade) !== String(grade)) return false;
+                if (status === 'pending' && !u.mustChangePassword) return false;
+                if (status === 'changed' && u.mustChangePassword) return false;
+                return true;
+            });
+
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / limit));
+            const safePage = Math.min(Math.max(1, page), totalPages);
+            const start = (safePage - 1) * limit;
+            return {
+                success: true,
+                users: filtered.slice(start, start + limit),
+                total,
+                page: safePage,
+                limit,
+                totalPages,
+                stats: this.getUserStats()
+            };
+        },
+
+        async deleteUser(userId) {
+            if (isServerLive) {
+                try {
+                    const res = await fetch(`${API_BASE}/admin/users/${encodeURIComponent(userId)}`, { method: 'DELETE' });
+                    const data = await res.json();
+                    if (data.success) {
+                        await syncFromServer();
+                        return data;
+                    }
+                    return data;
+                } catch (e) {}
+            }
+
             const idx = users.findIndex(u => u.id === userId);
             if (idx !== -1) {
                 const deleted = users.splice(idx, 1)[0];
@@ -677,7 +756,9 @@ CampusHub.Data = (() => {
                     details: `Admin xóa tài khoản học sinh ${deleted.name} (${deleted.className})`
                 });
                 persistLocalData();
+                return { success: true, message: `Đã xóa tài khoản ${deleted.name}!` };
             }
+            return { success: false, message: 'Không tìm thấy người dùng!' };
         },
 
         // --- Clubs ---

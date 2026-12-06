@@ -146,12 +146,16 @@ CampusHub.Auth = (() => {
     function logout() {
         CampusHub.Data.logout();
         pendingTempPassword = null;
+        CampusHub.Utils.closeModal();
+        document.getElementById('notif-dropdown')?.classList.add('hidden');
+        document.getElementById('nav-admin')?.classList.add('hidden');
+        document.getElementById('nav-admin')?.classList.remove('flex');
         document.getElementById('main-app').classList.add('hidden');
         document.getElementById('auth-page').classList.remove('hidden');
         document.getElementById('login-email').value = '';
         document.getElementById('login-password').value = '';
         showLogin();
-        CampusHub.Utils.showToast('Đã đăng xuất khỏi hệ thống!', 'info');
+        CampusHub.Utils.showToast('Đã đăng xuất! Bạn có thể chọn tài khoản khác để trải nghiệm.', 'info');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
